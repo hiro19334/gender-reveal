@@ -120,6 +120,41 @@ describe('codec', () => {
   })
 })
 
+describe('短いURL', () => {
+  const sample = () => ({ ...defaultConfig(), answer: 'boy' as const, scene: 'stork' as const, text: { ...defaultConfig().text, baby: 'もも' }, dueDate: '2027-01-02' })
+
+  it('変えた項目が少なければURLも短い', () => {
+    expect(encodeConfig(defaultConfig()).length).toBeLessThan(60)
+    expect(encodeConfig(sample()).length).toBeLessThan(130)
+  })
+
+  it('文言を入れても400文字に収まる', () => {
+    const c = sample()
+    c.theme = 'wa'
+    c.text = { baby: 'ももちゃん', parents: 'たろう・はなこ', greeting: 'わたしたちの赤ちゃんの性別発表です', reveal: '', message: 'いつも応援してくれてありがとう。会える日を楽しみにしていてね' }
+    expect(encodeConfig(c).length).toBeLessThan(400)
+  })
+
+  it('リンクが途切れやすい記号（+ $ % .）を使わない', () => {
+    for (let i = 0; i < 40; i++) {
+      const c = sample()
+      c.text.message = 'またね'.repeat(i % 20) + String(i)
+      expect(encodeConfig(c)).toMatch(/^[A-Za-z0-9_~-]+$/)
+    }
+  })
+
+  it('以前の形式で配ったURLも開ける', () => {
+    const r = decodeConfig('IQRgjQMA1QWgbiAZQAQEcBwD8BDApwFAGaBIAVgCtcAgQgDAE44BKgaUIEUAPAA0IEEAxwABOmXDACfAOADscAoSkAmAD5MIAXoCS9FVEG1OASgA9EAG9UAFAH8FACQA8AckS0AzwGVRuADIA-gCRjXABYJil6ADIAIoA0QjiEQhYAS4B8YzN3ACgADkoiQEuGQA2GEABriABDnKtmGFQtbhBqQgg6mJgAD4BQAF4QAF+IQgBxTmwYgA0AF5yANiGR8YA-GIBdVBy++SItZzEAKQATqQA8ACcUjk5gAHf0RAAxcgAiACuzgGKtBC+AHWOADBjDMaKFMAAvJgwDiOC5QdYzcYABwAFcg7lIAHQAcwAddAAAicC4AKr4xx62KGtAAheNuAB6gDyVSkIQAsl0AJj0GwxCAAG8ZaIA2gB-gDwxkIgKkCDpfAlmSMuAAwgAHnkAegqEFy8xsaOVTQAFrhOf4zgAWXEEAAlSRAAFK+P4RKZqts4AAW6AABlAiH+uCaIDJLBmmTEMBmAGQacNAMsMgAOGQBMDIABBkAUgyAUQZAAkMgEAGQCIDIBshnzmbAgDwGQCgDIBMhkA0QxSQCrDIBUBkAsAyAGQZAKMMwtGwdD4ZdLEGAHAAMT63BSV72oiASgZAIsMgDfTQBjDIBtBkAcwyAQ4ZACwMAGZc4AxBkAXwwsQDcDIB1BkASQyAEQYwIB6Bl3gCcGJutwAQDIAeBkAegyAToZAJ4Mm6AJYMnAAHblAAqoQtRzoo9AAN5opoWjYnAAD9sJcEegCFDA+gDrDK2gBrDIArgyABEMgClDIA-wyACAMkKAM4MgDSDIAkgyroANwyADgMgAw-7gngADNxM4QA')
+    expect(r.ok && r.config).toEqual(sample())
+  })
+
+  // このテストが落ちたら、既定値か符号化を変えたせいで配布済みURLの中身が変わっている
+  it('配ったURLの中身は変わらない', () => {
+    const r = decodeConfig('~mKMNwJ2z3NJJBzNeP16TMdeBdOUv37pWKJTFjUE5wJ5gdlv-ITizZRzre85Jpj0pvr4yEvbqD6EuxBqAUvbqa4ovEqkm2uywF64uqL~nGNP')
+    expect(r.ok && r.config).toEqual(sample())
+  })
+})
+
 describe('config', () => {
   it('予定日は実在する日付だけ通す', () => {
     for (const bad of ['9999-99-99', '2026-02-31', '2026-13-01', '2026-00-10', '2026-04-31', '2026-1-1', 'abc', 123]) {
