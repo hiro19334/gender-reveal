@@ -513,10 +513,13 @@
     gap: 8px;
     min-height: 44px;
   }
+  /* iPad / iPhone の Safari は丸い色見本を描くので、正方形にしないと上下が欠ける */
   input[type='color'] {
-    width: 52px;
+    width: 44px;
     height: 44px;
-    padding: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
     cursor: pointer;
   }
   .field {

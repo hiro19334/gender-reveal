@@ -83,7 +83,8 @@
   </g>
 {/snippet}
 
-<svg viewBox="0 0 200 200" class="baby" aria-hidden="true">
+<!-- 台紙の丸は y=205 まで届く。Safari は枠の外を切るので、表示範囲を下へずらしておく -->
+<svg viewBox="0 8 200 200" class="baby" aria-hidden="true">
   <defs>
     <!-- 手描きのゆらぎ（線が少しゆがむ）＋ クレヨンのかすれ（塗りに細かい抜け） -->
     <filter id="baby-sketch" x="-4%" y="-4%" width="108%" height="108%">
