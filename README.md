@@ -1,47 +1,58 @@
-# Svelte + TS + Vite
+# ジェンダーリビール
 
-This template should help get you started developing with Svelte and TypeScript in Vite.
+赤ちゃんの性別を、アニメーションで家族や友だちに発表するWebアプリです。作った発表はURLで送ります。受け取った人はブラウザで開くだけで、アプリのインストールも登録も要りません。
 
-## Recommended IDE Setup
+**https://hiro19334.github.io/gender-reveal/**
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+どなたでも自由に使ってください。
 
-## Need an official Svelte framework?
+## 使い方
 
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
+1. 上のURLを開き、答え・演出・テーマを選びます
+2. 文言や予定日を入れます（空欄のままでも作れます）
+3. 「共有URLをつくる」を押します
+4. 出てきたURLかQRコードを、見せたい人に送ります
 
-## Technical considerations
+「プレビューでは答えを隠す」にチェックを入れると、プレビューに答えの色や文言が出なくなります。
 
-**Why use this over SvelteKit?**
+## 選べるもの
 
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
+| 項目 | 内容 |
+|---|---|
+| 答え | 女の子、男の子、ふたご（女女・男男・男女） |
+| 演出 | 風船、スクラッチ、くす玉、こうのとり、絵本、おうえんペア、ぼうしとティアラ |
+| テーマ | やさしい水彩、ポップ、和風 |
+| 色 | 女の子と男の子の色は好きに変えられます |
+| 文言 | 赤ちゃんの呼び名、差出人、あいさつ、発表の文言、おわりのひとこと |
+| そのほか | 予定日までの日数、フェイント、紙吹雪の量と形、音のオン・オフ、文字の種類 |
 
-This template contains as little as possible to get started with Vite + TypeScript + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
+## 入力した内容の扱い
 
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
+名前や予定日、性別の答えは、共有URLの `#` より後ろに入ります。この部分はサーバーに送られないので、入力した内容がサーバーに保存されることはありません。
 
-**Why `global.d.ts` instead of `compilerOptions.types` inside `jsconfig.json` or `tsconfig.json`?**
+作成画面の内容は下書きとして、使っているブラウザに保存されます。
 
-Setting `compilerOptions.types` shuts out all other types not explicitly listed in the configuration. Using triple-slash references keeps the default TypeScript setting of accepting type information from the entire workspace, while also adding `svelte` and `vite/client` type information.
+注意してほしい点があります。
 
-**Why include `.vscode/extensions.json`?**
+- 下書きには性別の答えも含まれます。家族と共用の端末で作ったときは、作り終えたら「設定をリセット」を押してください
+- 共有URLを知っている人は、誰でも中身を見られます。パスワードはありません
+- 答えは、URLを見ただけでは分からないように加工してあるだけです。コードを調べれば解読できます
+- 文字の表示に Google Fonts を使っているため、開くと Google のサーバーにアクセスします
 
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
+URLを失くすと発表を開けなくなるので、残しておきたい場合は控えてください。
 
-**Why enable `allowJs` in the TS template?**
+## 開発
 
-While `allowJs: false` would indeed prevent the use of `.js` files in the project, it does not prevent the use of JavaScript syntax in `.svelte` files. In addition, it would force `checkJs: false`, bringing the worst of both worlds: not being able to guarantee the entire codebase is TypeScript, and also having worse typechecking for the existing JavaScript. In addition, there are valid use cases in which a mixed codebase may be relevant.
+Node.js 22 で動かしています。
 
-**Why is HMR not preserving my local component state?**
-
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/rixo/svelte-hmr#svelte-hmr).
-
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
-
-```ts
-// store.ts
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+```bash
+npm install
+npm run dev     # 開発サーバー
+npm run check   # 型チェック
+npm test        # テスト
+npm run build   # dist/ に出力
 ```
+
+`main` に push すると、GitHub Actions で GitHub Pages に公開されます。
+
+Svelte 5、TypeScript、Vite で作っています。アニメーションは GSAP、紙吹雪は canvas-confetti、音は Web Audio API で鳴らしています。イラストは自作の SVG です。
